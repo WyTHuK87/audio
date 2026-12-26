@@ -1,0 +1,24 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Download core and geo files
+        run: |
+          mkdir -p app/libs app/src/main/assets
+          gh release download -R 2dust/AndroidLibXrayLite -p libv2ray.aar -D app/libs
+          gh release download -R v2fly/geoip -p geoip.dat -D app/src/main/assets
+          gh release download -R v2fly/domain-list-community -p dlc.dat -O app/src/main/assets/geosite.dat
+      - run: gradle assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wl-client-apk
+          path: app/build/outputs/apk/debug/*.apk

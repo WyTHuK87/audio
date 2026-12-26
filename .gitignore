@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+*.aar
+*.dat
+*.json
+*.txt
