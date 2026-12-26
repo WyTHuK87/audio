@@ -9,3 +9,5 @@
 
 Импортируются JSON-конфиг Xray и списки ссылок (vmess, vless, trojan, ss, hysteria2), в том числе подписки в base64. Ссылки с плагинами, obfs и неподдерживаемыми транспортами пропускаются.
 Также: Xray JSON (один конфиг или массив профилей), sing-box JSON, Clash YAML, URL подписки, ссылки hiddify://import, happ://add, v2rayng://install-config. Не поддерживаются: happ://crypt, TUIC, WireGuard.
+
+0.2: пинг (TCP) с сортировкой, обновление подписки, приложения мимо VPN, журнал, счётчик трафика.

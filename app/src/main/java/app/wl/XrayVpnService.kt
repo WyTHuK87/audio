@@ -40,10 +40,20 @@ class XrayVpnService : VpnService(), CoreCallbackHandler {
         return START_NOT_STICKY
     }
 
+    // Xray reads geo files from disk, so copy them out of the APK
+    private fun copyGeoFiles() {
+        for (name in listOf("geoip.dat", "geosite.dat")) {
+            val temp = File(filesDir, "$name.tmp")
+            assets.open(name).use { input -> temp.outputStream().use { input.copyTo(it) } }
+            check(temp.renameTo(File(filesDir, name))) { "не удалось сохранить $name" }
+        }
+    }
+
     private fun connect(server: String?) {
         val config = Config.build(File(filesDir, "config.json").readText(), server)
+        copyGeoFiles()
         Libv2ray.initCoreEnv(filesDir.absolutePath, "")
-        tun = Builder()
+        val builder = Builder()
             .setSession("WL Client")
             .setMtu(1500)
             .addAddress("10.10.0.2", 32)
@@ -52,7 +62,10 @@ class XrayVpnService : VpnService(), CoreCallbackHandler {
             .addRoute("::", 0)
             .addDnsServer("1.1.1.1")
             .addDisallowedApplication(packageName) // prevents a routing loop
-            .establish() ?: error("нет разрешения VPN")
+        val bypass = getSharedPreferences("app", MODE_PRIVATE).getStringSet("bypass", emptySet())!!
+        // an app may have been removed since it was chosen
+        bypass.forEach { runCatching { builder.addDisallowedApplication(it) } }
+        tun = builder.establish() ?: error("нет разрешения VPN")
         core = Libv2ray.newCoreController(this).also { it.startLoop(config, tun!!.fd) }
     }
 
